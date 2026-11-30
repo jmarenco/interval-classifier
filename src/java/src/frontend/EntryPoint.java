@@ -72,6 +72,8 @@ public class EntryPoint
 		System.out.println("-disp [f]    Dispersion in each cluster");
 		System.out.println("-seed [i]    Random seed for construction of instance");
 		System.out.println("-file [s]    Read instance from file");
+		System.out.println("-gfile [s]   Read instance from file with ground truth");
+		System.out.println("-addo [i]    Add outliers to the instance");
 		System.out.println("-maxtime [i] Time limit in seconds");
 		System.out.println("-branch [s]  Branching strategy [rf|side]");
 		System.out.println("-price [s]   Pricing strategy [zw|zwb]");
@@ -130,10 +132,20 @@ public class EntryPoint
 		
 		if( _argmap.containsArg("-file") )
 			instance = InstanceReader.constructFromFile(_argmap.stringArg("-file", "xxx"), clusters);
+		else if( _argmap.containsArg("-gfile") )
+			instance = InstanceReader.constructFromFileWithGroundTruth(_argmap.stringArg("-gfile", "xxx"));
 		else
 			instance = RandomInstance.generate(dim, points, clusters, disp, seed);
 		
 		instance.setOutliers(outliers);
+		RandomInstance.addOutliers(instance, _argmap.intArg("-addo", 0), seed+2);
+
+		// Override of number of clusters for instances coming from text files
+		if( (_argmap.containsArg("-file") || _argmap.containsArg("-gfile")) && _argmap.containsArg("-c") )
+		{
+			for(int i=0; i<instance.getClasses(); ++i)
+				instance.setClusters(i, clusters);
+		}
 
 		if( _argmap.containsArg("-printinstance") )
 			instance.print();
