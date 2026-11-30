@@ -86,6 +86,6 @@ public class BranchRyanFoster implements BranchingDecision
 	@Override
     public String toString()
     {
-        return "RF(" + (_firstIndex+1) + ", " + (_secondIndex+1) + ", " + (_together ? "T" : "S") + ")";
+        return "RF(" + _firstIndex + ", " + _secondIndex + ", " + (_together ? "T" : "S") + ")";
     }
 }

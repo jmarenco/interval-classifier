@@ -147,11 +147,11 @@ public class MasterWithRebuild implements Master
             }
             else
             {
-//                System.out.println("Master solved - obj: " + _cplex.getObjValue());
+                System.out.println("Master solved - obj: " + _cplex.getObjValue());
 
-//                for(IloNumVar var: _variables.keySet()) if( _cplex.getValue(var) > 0 )
-//            		System.out.println("  " + var.getName() + " = " + _cplex.getValue(var) + " " + _variables.get(var));
-//                
+                for(IloNumVar var: _variables.keySet()) if( _cplex.getValue(var) > 0 )
+            		System.out.println("  " + var.getName() + " = " + _cplex.getValue(var) + " " + _variables.get(var));
+                
 //                for(IloNumVar var: _y)
 //            		System.out.println("  " + var.getName() + " = " + _cplex.getValue(var));
                 	

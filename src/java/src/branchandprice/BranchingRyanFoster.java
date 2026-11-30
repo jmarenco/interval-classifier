@@ -22,12 +22,20 @@ public class BranchingRyanFoster extends Branching
     // Create the branches
     public List<BranchingDecision> getBranches(Map<Cluster, Double> solution, double[] outlier)
     {
-    	List<BranchingDecision> ret = branchRyanFoster(solution);
+//    	System.out.println("Fractional solution for branching: ");
+//    	for(Cluster c: solution.keySet())
+//    		System.out.println("   " + c + " = " + solution.get(c));
+//    	System.out.print("   out[] = ");
+//    	for(int i=0; i<outlier.length; ++i)
+//        	System.out.print(outlier[i] + " ");
+//    	System.out.println();
+    	
+    	List<BranchingDecision> ret = branchOnOutliers(outlier);
     	
     	if( ret != null )
     		return ret;
     	
-    	ret = branchOnOutliers(outlier);
+    	ret = branchRyanFoster(solution);
     	
     	if( ret != null )
     		return ret;

@@ -67,6 +67,6 @@ public class BranchOnOutlier implements BranchingDecision
 	@Override
     public String toString()
     {
-        return "BO(" + (_pointIndex+1) + ", " + (_mustBeOutlier ? "Out" : "Free") + ")";
+        return "BO(" + _pointIndex + ", " + (_mustBeOutlier ? "Out" : "Free") + ")";
     }
 }

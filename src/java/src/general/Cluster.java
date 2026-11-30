@@ -1,6 +1,7 @@
 package general;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -284,9 +285,15 @@ public class Cluster
 
 	@Override public String toString()
 	{
-		String ret = "";
+		ArrayList<Integer> ids = new ArrayList<Integer>();
 		for(Point point: _points)
-			ret += (ret.length() > 0 ? ", " : "") + point.getId(); // + " " + point;
+			ids.add(point.getId());
+		
+		Collections.sort(ids);
+		
+		String ret = "";
+		for(Integer id: ids)
+			ret += (ret.length() > 0 ? ", " : "") + id;
 		
 		return "{" + ret + "} #" + _class;
 	}

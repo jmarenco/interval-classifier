@@ -33,6 +33,7 @@ public class RectangularModel
 	private IloNumVar[][] l;
 	private IloNumVar[][][] wl;
 	private IloNumVar[][][] wr;
+	private IloNumVar[] y;
 
 	public RectangularModel(Instance instance)
 	{
@@ -74,6 +75,7 @@ public class RectangularModel
 	    createBindingLRWConstraints();
 	    createBindingWZConstraints();
 	    createClusteringConstraints();
+	    createOutliersConstraint();
 		createObjective();
 		
 		solveModel();
@@ -104,6 +106,7 @@ public class RectangularModel
 		l = new IloNumVar[n][d];
 		wl = new IloNumVar[p][n][d];
 		wr = new IloNumVar[p][n][d];
+		y = new IloNumVar[p];
 		
 		for(int i=0; i<p; ++i)
 	    for(int j=0; j<n; ++j)
@@ -124,6 +127,9 @@ public class RectangularModel
 	    for(int j=0; j<n; ++j)
 		for(int t=0; t<d; ++t)
 	    	l[j][t] = cplex.numVar(_instance.min(t), _instance.max(t), "l" + j + "_" + t);
+
+	    for(int i=0; i<p; ++i)
+	    	y[i] = cplex.boolVar("y" + i);
 	}
 
 	private void createOrderingConstraints() throws IloException
@@ -177,6 +183,7 @@ public class RectangularModel
 		{
 			IloNumExpr lhs = cplex.linearIntExpr();
 			lhs = cplex.sum(lhs, z[i][j]);
+			lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
 			
 			for(int t=0; t<d; ++t)
 			{
@@ -184,7 +191,7 @@ public class RectangularModel
 				lhs = cplex.sum(lhs, wr[i][j][t]);
 			}
 			
-			cplex.addGe(lhs, 1);
+			cplex.addGe(lhs, 0);
 		}
 
 	    for(int i=0; i<p; ++i)
@@ -208,8 +215,19 @@ public class RectangularModel
 		    for(int j=0; j<n; ++j) if( classOf[j] == _instance.getPoint(i).getClassID() )
 		    	lhs = cplex.sum(lhs, z[i][j]);
 		    
-		    cplex.addGe(lhs, 1, "clus" + i);
+	    	lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
+		    cplex.addGe(lhs, 0, "clus" + i);
 	    }
+	}
+
+	private void createOutliersConstraint() throws IloException
+	{
+		IloNumExpr lhs = cplex.linearIntExpr();
+		
+		for(int i=0; i<p; ++i)
+	    	lhs = cplex.sum(lhs, y[i]);
+	    
+	    cplex.addGe(lhs, _instance.getPoints() - _instance.getOutliers(), "out");
 	}
 	
 	private void createObjective() throws IloException

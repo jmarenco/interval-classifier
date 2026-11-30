@@ -318,7 +318,7 @@ public class PricingModel
            			throw new RuntimeException("Pricing problem solve failed! Status: " + cplex.getStatus() + ", obj: " + cplex.getObjValue());
             }
             
-//            System.out.println("Pricing problem solved - Obj = " + cplex.getObjValue());
+            System.out.println("Pricing problem solved - Obj = " + cplex.getObjValue() + ", sols = " + cplex.getSolnPoolNsolns());
 //            
 //            for(IloNumVar var: z) if( cplex.getValue(var) != 0 )
 //            	System.out.println("  " + var.getName() + " = " + cplex.getValue(var));
@@ -340,7 +340,7 @@ public class PricingModel
             	int found = 0;
             	for (int j = 0; j < nsols; j++)
             	{
-//            		System.out.println(" => Pricing obj: " + cplex.getObjValue(j) + " - Dual of class constr: " + _master.getDuals()[p + _class]);
+            		System.out.println(" => Solution " + j + ", Pricing obj: " + cplex.getObjValue(j) + " - Dual of class constr: " + _master.getDuals()[p + _class]);
 					if (cplex.getObjValue(j) <= _reducedCostThreshold)
 					{ 
 		                Cluster cluster = new Cluster(_class);
@@ -355,7 +355,7 @@ public class PricingModel
 		                if( newPatterns.contains(cluster) == false )
 		                	newPatterns.add(cluster);
 
-//		                System.out.println(" -> " + cluster);
+		                System.out.println(" -> " + cluster);
 		                
 		                found++;
 		                if( found >= Pricing.getMaxColsPerClassPricing() )
@@ -382,7 +382,7 @@ public class PricingModel
     		IloNumExpr fobj = cplex.linearNumExpr();
 
     		for(int i=0; i<p; ++i) if( _class != _instance.getPoint(i).getClassID() )
-    			fobj = cplex.sum(fobj, z[i]);
+    			fobj = cplex.sum(fobj, cplex.prod(1, z[i]));
     		
     		for(int i=0; i<p; ++i) if( _class == _instance.getPoint(i).getClassID() )
     			fobj = cplex.sum(fobj, cplex.prod(-dualCosts[i], z[i]));
@@ -473,9 +473,9 @@ public class PricingModel
            	IloConstraint branchingConstraint = sc.mustBeOutlier() ? cplex.addEq(lhs, 0) : cplex.addLe(lhs, 1);
             branchingConstraints.put(sc, branchingConstraint);
 
-//            System.out.println(">>> Branching constraint added: ");
-//            System.out.println("    " + sc);
-//            System.out.println("    " + branchingConstraint);
+            System.out.println(">>> Branching constraint added: ");
+            System.out.println("    " + sc);
+            System.out.println("    " + branchingConstraint);
         }
         catch (IloException e)
         {

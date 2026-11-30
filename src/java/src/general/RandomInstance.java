@@ -36,23 +36,43 @@ public class RandomInstance
 		return instance;
 	}
 	
-	private static Point randomPoint(Random random, int id, int classID, int dimension, double range)
-	{
-		Point ret = new Point(id, classID, dimension);
-		
-		for(int i=0; i<dimension; ++i)
-			ret.set(i, range * random.nextDouble() - range / 2);
-		
-		return ret;
-	}
-	
 	public static void addOutliers(Instance instance, int points, int seed)
 	{
 		int dimension = instance.getDimension();
 		int classes = instance.getClasses();
 		Random random = new Random(seed);
 		
+		double[] infRange = new double[dimension];
+		double[] supRange = new double[dimension];
+
+		for(int t=0; t<dimension; ++t)
+		{
+			infRange[t] = instance.min(t);
+			supRange[t] = instance.max(t);
+		}
+		
 		for(int i=0; i<points; ++i)
-			instance.add(randomPoint(random, instance.getPoints()+1, random.nextInt(classes), dimension, 2));
+			instance.add(randomPoint(random, instance.getPoints()+1, random.nextInt(classes), infRange, supRange));
+	}
+	
+	private static Point randomPoint(Random random, int id, int classID, int dimension, double range)
+	{
+		Point ret = new Point(id, classID, dimension);
+		
+		for(int t=0; t<dimension; ++t)
+			ret.set(t, range * random.nextDouble() - range / 2);
+		
+		return ret;
+	}
+	
+	private static Point randomPoint(Random random, int id, int classID, double[] infRange, double[] supRange)
+	{
+		int dimension = infRange.length;
+		Point ret = new Point(id, classID, dimension);
+		
+		for(int t=0; t<dimension; ++t)
+			ret.set(t, infRange[t] + random.nextDouble() * (supRange[t] - infRange[t]));
+		
+		return ret;
 	}
 }
