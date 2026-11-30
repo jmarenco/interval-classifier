@@ -105,6 +105,11 @@ public class Solution
 	{
 		return _clusters.stream().mapToInt(c -> c.misclassified(instance).size()).sum();
 	}
+	
+	public boolean isOutlier(Point point)
+	{
+		return _clusters.stream().allMatch(c -> !c.contains(point));
+	}
 
 	public void print()
 	{

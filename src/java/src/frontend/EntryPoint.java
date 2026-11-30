@@ -14,7 +14,7 @@ import model.RectangularModel;
 
 public class EntryPoint
 {
-	private static String _version = "0.15";
+	private static String _version = "0.16";
 	private static ArgMap _argmap;
 	
 	public static void main(String[] args)
@@ -68,6 +68,7 @@ public class EntryPoint
 		System.out.println("-d [i]       Dimension");
 		System.out.println("-n [i]       Number of points");
 		System.out.println("-c [i]       Number of clusters in each class");
+		System.out.println("-o [i]       Number of outliers");
 		System.out.println("-disp [f]    Dispersion in each cluster");
 		System.out.println("-seed [i]    Random seed for construction of instance");
 		System.out.println("-file [s]    Read instance from file");
@@ -121,6 +122,7 @@ public class EntryPoint
 		int dim = _argmap.intArg("-d", 2);
 		int points = _argmap.intArg("-n", 50);
 		int clusters = _argmap.intArg("-c", 3);
+		int outliers = _argmap.intArg("-o", 0);
 		double disp = _argmap.doubleArg("-disp", 0.5);
 		int seed = _argmap.intArg("-seed", 5);
 		
@@ -131,6 +133,8 @@ public class EntryPoint
 		else
 			instance = RandomInstance.generate(dim, points, clusters, disp, seed);
 		
+		instance.setOutliers(outliers);
+
 		if( _argmap.containsArg("-printinstance") )
 			instance.print();
 		

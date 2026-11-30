@@ -410,6 +410,9 @@ public class PricingModel
     	if( sc instanceof BranchOnSide )
     		performBranchingOnSide((BranchOnSide)sc);
     	
+    	if (sc instanceof BranchOnOutlier )
+    		performBranchingOnOutlier((BranchOnOutlier)sc);
+
     	if (sc instanceof BranchRyanFoster )
     		performBranchingRyanFoster((BranchRyanFoster)sc);
     }
@@ -445,6 +448,29 @@ public class PricingModel
            		branchingConstraint = cplex.addLe(lhs, _instance.max(sc.getDimension()));
            	}
                 
+            branchingConstraints.put(sc, branchingConstraint);
+
+//            System.out.println(">>> Branching constraint added: ");
+//            System.out.println("    " + sc);
+//            System.out.println("    " + branchingConstraint);
+        }
+        catch (IloException e)
+        {
+            e.printStackTrace();
+        }
+    }
+    
+
+    private void performBranchingOnOutlier(BranchOnOutlier sc)
+    {
+        try
+        {
+//        	System.out.println("Pricing: Perform branching " + sc);
+        	
+           	IloNumExpr lhs = cplex.linearIntExpr();
+           	lhs = cplex.sum(lhs, z[sc.getPoint()]);
+
+           	IloConstraint branchingConstraint = sc.mustBeOutlier() ? cplex.addEq(lhs, 0) : cplex.addLe(lhs, 1);
             branchingConstraints.put(sc, branchingConstraint);
 
 //            System.out.println(">>> Branching constraint added: ");

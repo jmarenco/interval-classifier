@@ -25,6 +25,9 @@ public interface Master
     // Gets the solution from the master problem. Returns all non-zero valued columns from the master problem
     public Map<Cluster, Double> getSolution();
 
+    // Gets values of outliers variables
+    public double[] getOutliers();
+
     // Gets the objective value of the last solution
     public double getObjValue();
 

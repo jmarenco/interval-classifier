@@ -20,9 +20,14 @@ public class BranchingRyanFoster extends Branching
     }
 
     // Create the branches
-    public List<BranchingDecision> getBranches(Map<Cluster, Double> solution)
+    public List<BranchingDecision> getBranches(Map<Cluster, Double> solution, double[] outlier)
     {
     	List<BranchingDecision> ret = branchRyanFoster(solution);
+    	
+    	if( ret != null )
+    		return ret;
+    	
+    	ret = branchOnOutliers(outlier);
     	
     	if( ret != null )
     		return ret;
@@ -53,4 +58,21 @@ public class BranchingRyanFoster extends Branching
     		
  		return null;
     }
+    
+    // Determine on which point we are going to branch.
+    private List<BranchingDecision> branchOnOutliers(double[] outlier)
+    {
+    	for(int i=0; i<_instance.getPoints(); ++i)
+    	{
+    		if( outlier[i] >= _tolerance && outlier[i] <= 1 - _tolerance )
+    		{
+    			BranchOnOutlier branch1 = new BranchOnOutlier(_instance.getPoint(i), i, false);
+    			BranchOnOutlier branch2 = new BranchOnOutlier(_instance.getPoint(i), i, true);
+
+   				return Arrays.asList(branch1, branch2);
+    		}
+    	}
+    		
+ 		return null;
+    }    
 }

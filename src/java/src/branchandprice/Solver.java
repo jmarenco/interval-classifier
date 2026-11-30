@@ -3,7 +3,6 @@ package branchandprice;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 import frontend.EntryPoint;
 
@@ -186,7 +185,7 @@ public class Solver
 			else if( _master.isFeasible() == true && _master.getObjValue() < _ub )
 			{
 //				System.out.println("Fractional solution - Branching ...");
-				for(BranchingDecision bd: _branching.getBranches(_master.getSolution()))
+				for(BranchingDecision bd: _branching.getBranches(_master.getSolution(), _master.getOutliers()))
 				{
 					Node node = new Node(_nodes.size(), current, bd);
 

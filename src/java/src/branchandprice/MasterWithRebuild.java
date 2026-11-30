@@ -2,6 +2,7 @@ package branchandprice;
 
 import ilog.concert.*;
 import ilog.cplex.IloCplex;
+
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
@@ -15,7 +16,9 @@ public class MasterWithRebuild implements Master
     private IloObjective _obj; // Objective function
     private IloRange[] _binding; // Constraints
     private IloRange[] _numberOfClusters;
+    private IloRange _numberOfOutliers;
     private IloRange[] _allConstraints;
+    private IloNumVar[] _y;
     private ArrayList<Cluster> _initialColumns;
     private ArrayList<Column> _columns;
     private Map<IloNumVar, Column> _variables;
@@ -53,10 +56,19 @@ public class MasterWithRebuild implements Master
             // Define objective
             _obj = _cplex.addMinimize();
 
+            // Create y variables
+            _y = new IloNumVar[_instance.getPoints()];
+            for(int i=0; i<_instance.getPoints(); i++)
+            	_y[i] = _cplex.numVar(0, 1, "y" + i);
+
             // Define binding constraints
             _binding = new IloRange[_instance.getPoints()];
             for(int i=0; i<_instance.getPoints(); i++)
-                _binding[i] = _cplex.addGe(_cplex.linearIntExpr(), 1, "bind" + i);
+            {
+            	IloNumExpr lhs = _cplex.linearIntExpr();
+            	lhs = _cplex.sum(lhs, _cplex.prod(-1, _y[i]));
+                _binding[i] = _cplex.addGe(lhs, 0, "bind" + i);
+            }
             
             // Define constraints on the number of clusters for each class
             _numberOfClusters = new IloRange[_instance.getClasses()];
@@ -64,8 +76,15 @@ public class MasterWithRebuild implements Master
             for(int j=0; j<_instance.getClasses(); ++j)
             	_numberOfClusters[j] = _cplex.addGe(_cplex.linearIntExpr(), -_instance.getClusters(j), "clus" + j);
             
+            // Define constraint on the number of outliers
+            IloNumExpr lhs = _cplex.linearIntExpr();
+            for(int i=0; i<_instance.getPoints(); i++)
+            	lhs = _cplex.sum(lhs, _y[i]);
+
+            _numberOfOutliers = _cplex.addGe(lhs, _instance.getPoints() - _instance.getOutliers(), "out");
+
             // Collects all constraints into a single array
-            _allConstraints = new IloRange[_instance.getPoints() + _instance.getClasses()];
+            _allConstraints = new IloRange[_instance.getPoints() + _instance.getClasses() + 1];
 
             for(int i=0; i<_instance.getPoints(); i++)
             	_allConstraints[i] = _binding[i];
@@ -73,12 +92,23 @@ public class MasterWithRebuild implements Master
             for(int j=0; j<_instance.getClasses(); ++j)
             	_allConstraints[_instance.getPoints() + j] = _numberOfClusters[j];
             
+            _allConstraints[_instance.getPoints() + _instance.getClasses()] = _numberOfOutliers;
+            
             // Adds all variables from existing columns. Must be eliminated is master is not rebuilt at each node
             int i = 0;
             for(Column column: _columns)
             {
             	if( _branchings.stream().allMatch(b -> b.isCompatible(column)) )
             		addColumnToModel(column, i++);
+            }
+
+            // Adds all constraints from branching decisions. Must be eliminated is master is not rebuilt at each node
+            for(BranchingDecision bd: _branchings) if( bd instanceof BranchOnOutlier )
+            {
+            	BranchOnOutlier branch = (BranchOnOutlier)bd;
+                IloNumExpr lhs2 = _cplex.linearIntExpr();
+            	lhs2 = _cplex.sum(lhs2, _y[branch.getPoint()]);
+            	_cplex.addEq(lhs2, branch.mustBeOutlier() ? 0 : 1);
             }
             
             _solvingTime += (System.currentTimeMillis() - start) / 1000.0;
@@ -258,6 +288,22 @@ public class MasterWithRebuild implements Master
         
 //        System.out.println("Returning solution with " + ret.size() + " clusters");
         return ret;
+    }
+    
+    public double[] getOutliers()
+    {
+    	double[] ret = null;
+    	
+    	try
+    	{
+    		ret = _cplex.getValues(_y);
+    	}
+    	catch(Exception e)
+    	{
+    		e.printStackTrace();
+    	}
+    	
+    	return ret;
     }
     
     public boolean isIntegerSolution()

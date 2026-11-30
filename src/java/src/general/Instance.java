@@ -14,6 +14,7 @@ public class Instance
 {
 	private String _name;
 	private int _classes;
+	private int _outliers;
 	private ArrayList<Point> _points;
 	private Map<Integer, Integer> _clusters;
 	
@@ -57,6 +58,16 @@ public class Instance
 			throw new RuntimeException("Invalid class ID: " + classID);
 		
 		_clusters.put(classID, clusters);
+	}
+	
+	public void setOutliers(int value)
+	{
+		_outliers = value;
+	}
+	
+	public int getOutliers()
+	{
+		return _outliers;
 	}
 	
 	public void add(Point p)

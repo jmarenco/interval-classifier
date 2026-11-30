@@ -18,5 +18,5 @@ public abstract class Branching
     }
 
     // Create the branches
-    public abstract List<BranchingDecision> getBranches(Map<Cluster, Double> solution);
+    public abstract List<BranchingDecision> getBranches(Map<Cluster, Double> solution, double[] outlier);
 }
