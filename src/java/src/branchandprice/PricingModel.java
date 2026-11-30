@@ -9,6 +9,8 @@ import general.Cluster;
 import general.Instance;
 import ilog.concert.IloConstraint;
 import ilog.concert.IloException;
+import ilog.concert.IloLinearNumExpr;
+import ilog.concert.IloLinearNumExprIterator;
 import ilog.concert.IloNumExpr;
 import ilog.concert.IloNumVar;
 import ilog.concert.IloObjective;
@@ -191,7 +193,7 @@ public class PricingModel
 	
 	private void createBindingWZConstraints() throws IloException
 	{
-	    for(int i=0; i<p; ++i)
+	    for(int i=0; i<p; ++i) if( _instance.getPoint(i).getClassID() != _class )
 		{
 			IloNumExpr lhs = cplex.linearIntExpr();
 			lhs = cplex.sum(lhs, z[i]);
@@ -318,7 +320,7 @@ public class PricingModel
            			throw new RuntimeException("Pricing problem solve failed! Status: " + cplex.getStatus() + ", obj: " + cplex.getObjValue());
             }
             
-            System.out.println("Pricing problem solved - Obj = " + cplex.getObjValue() + ", sols = " + cplex.getSolnPoolNsolns());
+//            System.out.println("Pricing problem solved - Obj = " + cplex.getObjValue() + ", sols = " + cplex.getSolnPoolNsolns());
 //            
 //            for(IloNumVar var: z) if( cplex.getValue(var) != 0 )
 //            	System.out.println("  " + var.getName() + " = " + cplex.getValue(var));
@@ -340,7 +342,7 @@ public class PricingModel
             	int found = 0;
             	for (int j = 0; j < nsols; j++)
             	{
-            		System.out.println(" => Solution " + j + ", Pricing obj: " + cplex.getObjValue(j) + " - Dual of class constr: " + _master.getDuals()[p + _class]);
+//            		System.out.println(" => Solution " + j + ", Pricing obj: " + cplex.getObjValue(j) + " - Dual of class constr: " + _master.getDuals()[p + _class]);
 					if (cplex.getObjValue(j) <= _reducedCostThreshold)
 					{ 
 		                Cluster cluster = new Cluster(_class);
@@ -348,14 +350,22 @@ public class PricingModel
 		
 		                for(int i=0; i<_instance.getPoints(); ++i)
 		                {
-		                  	if( Math.abs(values[i] - 1) < _variableThreshold && _instance.getPoint(i).getClassID() == _class )
+//		                	if( values[i] != 0 )
+//		                		System.out.println("z[" + i + "] = " + values[i] + ", obj: " + getObjCoef(z[i]) + " - Point: " + _instance.getPoint(i));
+		                	
+		                  	if( values[i] > 1 - _variableThreshold && _instance.getPoint(i).getClassID() == _class )
 		                   		cluster.add(_instance.getPoint(i));
 		                }
 		                
 		                if( newPatterns.contains(cluster) == false )
 		                	newPatterns.add(cluster);
 
-		                System.out.println(" -> " + cluster);
+//		                System.out.print(" -> " + cluster + ", Mis: " + cluster.objective(_instance) + ", {");
+//		                for(Point p: cluster.misclassified(_instance))
+//		                	System.out.print(p.getId() + " ");
+//		                System.out.println("}");
+//		                
+//		                System.out.println("Point 124: " + _instance.getPoint(124));
 		                
 		                found++;
 		                if( found >= Pricing.getMaxColsPerClassPricing() )
@@ -372,6 +382,17 @@ public class PricingModel
         _generatedColumns += newPatterns.size();
         return newPatterns;
     }
+    
+    double getObjCoef(IloNumVar var) throws IloException {
+        IloLinearNumExpr expr = (IloLinearNumExpr) obj.getExpr();
+        IloLinearNumExprIterator it = expr.linearIterator();
+        while (it.hasNext()) {
+            if (it.nextNumVar().equals(var)) {
+                return it.getValue();
+            }
+        }
+        return 0.0;
+    }
 
     // Update the objective function of the pricing problem with the new dual information. The dual values are stored in the pricing problem.
     public void updateObjective()
@@ -380,17 +401,28 @@ public class PricingModel
         {
             double[] dualCosts = _master.getDuals();
     		IloNumExpr fobj = cplex.linearNumExpr();
+    		
+//    		for(int i=0; i<p+2; ++i) if( dualCosts[i] != 0 )
+//    			System.out.println("dual[" + i + "] = " + dualCosts[i]);
+
+//    		System.out.println("Class " + _class);
 
     		for(int i=0; i<p; ++i) if( _class != _instance.getPoint(i).getClassID() )
+    		{
     			fobj = cplex.sum(fobj, cplex.prod(1, z[i]));
+//    			System.out.println("Obj coeff z[" + i + "] = " + 1);
+    		}
     		
     		for(int i=0; i<p; ++i) if( _class == _instance.getPoint(i).getClassID() )
+    		{
     			fobj = cplex.sum(fobj, cplex.prod(-dualCosts[i], z[i]));
+//    			System.out.println("Obj coeff z[" + i + "] = " + -dualCosts[i]);
+    		}
     		
     		fobj = cplex.sum(fobj, dualCosts[p + _class]);
             obj.setExpr(fobj);
-            
-//            System.out.println("Pricing obj set: " + obj);
+           
+//            System.out.println("Class #" + _class + " - Pricing obj set: " + obj);
         }
         catch (IloException e)
         {
@@ -460,7 +492,6 @@ public class PricingModel
         }
     }
     
-
     private void performBranchingOnOutlier(BranchOnOutlier sc)
     {
         try
@@ -473,9 +504,9 @@ public class PricingModel
            	IloConstraint branchingConstraint = sc.mustBeOutlier() ? cplex.addEq(lhs, 0) : cplex.addLe(lhs, 1);
             branchingConstraints.put(sc, branchingConstraint);
 
-            System.out.println(">>> Branching constraint added: ");
-            System.out.println("    " + sc);
-            System.out.println("    " + branchingConstraint);
+//            System.out.println(">>> Branching constraint added: ");
+//            System.out.println("    " + sc);
+//            System.out.println("    " + branchingConstraint);
         }
         catch (IloException e)
         {

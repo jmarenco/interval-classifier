@@ -317,7 +317,7 @@ public class Cluster
 		boolean covered = true;
 		for (int t = 0; t < p.getDimension(); ++t)
 		{
-			if (this.min(t) > p.get(t) || this.max(t) < p.get(t)) // Out of the box!
+			if (this.min(t) > p.get(t) - 0.0001 || this.max(t) < p.get(t) + 0.0001) // Out of the box!
 			{
 				covered = false;
 				break;

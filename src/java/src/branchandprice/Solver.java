@@ -33,6 +33,7 @@ public class Solver
 	private ArrayList<Cluster> _incumbent;
 	private ArrayList<Solution> _solutions;
 	private Map<Node, Double> _dualBound;
+	private List<Cluster> _addedColumns;
 	
 	public static enum Pricer { Model, Heuristic, None };
 	public static enum Brancher { Side, RyanFoster };
@@ -44,6 +45,7 @@ public class Solver
     private static boolean _initialkmeans = false;
 	private static boolean _verbose = true;
 	private static boolean _pricingLog = false;
+	private static boolean _logFirstColumn = false;
 	private static boolean _summary = true;
 	private static Pricer _pricer = Pricer.Model;
 	private static Pricer _rootPricer = Pricer.None;
@@ -102,7 +104,7 @@ public class Solver
 		while( _openNodes.size() > 0 && getDualBound() + 0.001 < _ub && elapsedTime() < _timeLimit )
 		{
 			Node current = nextNode();
-			System.out.println("Solving node " + current.getId() + ", " + current.getBranchingDecision() + (current.getParent() != null ? " - Parent: Node " + current.getParent().getId() : ""));
+//			System.out.println("Solving node " + current.getId() + ", " + current.getBranchingDecision() + (current.getParent() != null ? " - Parent: Node " + current.getParent().getId() : ""));
 
 //			Node aux = current;
 //			while( aux != null )
@@ -129,31 +131,31 @@ public class Solver
 				
 				if( _master.isOptimal() == true )
 				{
-					List<Cluster> added = null;
+					_addedColumns = null;
 
 					if( _nodes.size() == 1 && _rootPricing != null )
 					{
 						_rootPricing.updateObjective();
-						added = _rootPricing.generateColumns(remainingTime());
+						_addedColumns = _rootPricing.generateColumns(remainingTime());
 					}
 					
-					if( (added == null || added.size() == 0) && _rootPricing != _pricing )
+					if( (_addedColumns == null || _addedColumns.size() == 0) && _rootPricing != _pricing )
 					{
 						_pricing.updateObjective();
-						added = _pricing.generateColumns(remainingTime());
+						_addedColumns = _pricing.generateColumns(remainingTime());
 					}
 
-					if( (added == null || added.size() == 0) && _exactPricing != _pricing ) // Activate exact pricing
+					if( (_addedColumns == null || _addedColumns.size() == 0) && _exactPricing != _pricing ) // Activate exact pricing
 					{
 						_exactPricing.updateObjective();
-						added = _exactPricing.generateColumns(remainingTime());
+						_addedColumns = _exactPricing.generateColumns(remainingTime());
 					}
 					
-					for(Cluster cluster: added)
+					for(Cluster cluster: _addedColumns)
 						_master.addColumn(cluster);
 	
-					newColumns = added.size() > 0;
-					addedColumns += added.size();
+					newColumns = _addedColumns.size() > 0;
+					addedColumns += _addedColumns.size();
 					iterations += 1;
 					_totalIterations += 1;
 					
@@ -309,11 +311,16 @@ public class Solver
 		System.out.print("  It: " + String.format("%3d", iteration) + " | ");
 		System.out.print(String.format("%5d", _pricing.getGeneratedColumns()) + " cols | ");
 		System.out.print(String.format("%3d", _pricing.getGeneratedColumns() - _pricedColumns) + " new | ");
+		System.out.print(String.format("%7.2f", _addedColumns.stream().mapToDouble(c -> c.size()).average().orElse(0)) + " avg size | ");
 		System.out.print(String.format("%7.2f", _pricing.getSolvingTime()) + " total sec | ");
 		System.out.print(String.format("%7.2f", _pricing.getSolvingTime() - _pricingTime) + " sec | ");
 		System.out.print("Obj: " + String.format("%11.4f", _master.getObjValue()) + " | ");
 		System.out.print("MLB: " + String.format("%11.4f", _pricing.getMasterBound()));
 		System.out.print(_master.getDualStabilizer() > 0 ? " | DS: " + _master.getDualStabilizer() : "");
+		
+		if( _addedColumns.size() > 0 && _logFirstColumn == true )
+			System.out.print(" | " + _addedColumns.get(0));
+		
 		System.out.println();
 		
 		_pricingTime = _pricing.getSolvingTime(); // These statistics are cumulative
