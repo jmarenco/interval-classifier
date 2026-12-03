@@ -23,9 +23,9 @@ public class PricingHeuristicWithBranching extends Pricing
 
 	// Branching rules
 	private boolean[] _outliers;
-	private List<Double>[][] _branchBoundLL, _branchBoundLU, _branchBoundRL, _branchBoundRU; 
-												// L/R = left/right; L/U = lower/upper.
-												// Lists are sorted in increasing way
+	private int[][] _ryanfoster; // 1 = must be together, 2 = must be separated
+	private List<Double>[][] _branchBoundLL, _branchBoundLU, _branchBoundRL, _branchBoundRU; // L/R = left/right; L/U = lower/upper. Lists are sorted in increasing way
+
 	// Statistics
 	private double _solvingTime = 0;
 	private int _generatedColumns = 0;
@@ -43,18 +43,25 @@ public class PricingHeuristicWithBranching extends Pricing
 		d = _instance.getDimension();
 		
 		_outliers = new boolean[p];
+		_ryanfoster = new int[p][p];
+		
 		_branchBoundLL = new ArrayList[p][d];
 		_branchBoundLU = new ArrayList[p][d];
 		_branchBoundRL = new ArrayList[p][d];
 		_branchBoundRU = new ArrayList[p][d];
-		for (int i = 0; i < p; i++)
-			for (int t = 0; t < d; t++)
-			{
-				_branchBoundLL[i][t] = new ArrayList<Double>();
-				_branchBoundLU[i][t] = new ArrayList<Double>();
-				_branchBoundRL[i][t] = new ArrayList<Double>();
-				_branchBoundRU[i][t] = new ArrayList<Double>();
-			}
+		
+		for(int i = 0; i < p; i++)
+		for(int t = 0; t < d; t++)
+		{
+			_branchBoundLL[i][t] = new ArrayList<Double>();
+			_branchBoundLU[i][t] = new ArrayList<Double>();
+			_branchBoundRL[i][t] = new ArrayList<Double>();
+			_branchBoundRU[i][t] = new ArrayList<Double>();
+		}
+
+		for(int i = 0; i < p; i++)
+		for(int j = 0; j < p; j++)
+			_ryanfoster[i][j] = 0;
     }
 	
 	// Main method for solving the pricing problem
@@ -99,7 +106,7 @@ public class PricingHeuristicWithBranching extends Pricing
     		int j = neighbors[i];
     		Point point_j = _instance.getPoint(j);
 
-    		if (!_outliers[j] && compatibleWithBox(point_j, j, currentL, currentR) && point_j.getClassID() == ret.getClassID() )
+    		if (!_outliers[j] && compatibleWithBox(point_j, j, currentL, currentR) && compatibleRyanFoster(ret, j) && point_j.getClassID() == ret.getClassID() )
     		{
 	    		ret.add(point_j);
 	    		
@@ -146,12 +153,11 @@ public class PricingHeuristicWithBranching extends Pricing
     	if (ret.size() == 1 && !compatibleWithBox(point, origin, currentL, currentR))
     		return null;
     	
-    	
     	// Finally, we add to the cluster every point which is free to add 
     	for (int i = 0; i < p; i++) if (i != origin && !_outliers[i])
     	{
     		Point point_i = _instance.getPoint(i);
-	    	if (!ret.contains(point_i) && compatibleWithBox(point_i, i, currentL, currentR))
+	    	if (!ret.contains(point_i) && compatibleWithBox(point_i, i, currentL, currentR) && compatibleRyanFoster(ret, i))
 	    	{
 	    		boolean is_inside = true;
 	    		// we check now if point is inside the box
@@ -171,6 +177,9 @@ public class PricingHeuristicWithBranching extends Pricing
 	    		}
 	    	}
     	}
+    	
+    	if( compatibleRyanFoster(ret) == false )
+    		return null;
     	
     	return ret.objective(_instance) - pointDuals - dualsOfMisclassified(ret) + dualCosts[2*p+ret.getClassID()] < -0.01 ? ret : null;
     }
@@ -206,6 +215,26 @@ public class PricingHeuristicWithBranching extends Pricing
     	return true;
 	}
     
+    private boolean compatibleRyanFoster(Cluster cluster, int point)
+    {
+    	for(Point p: cluster.asSet()) if( _ryanfoster[p.getId()][point] == 2 )
+    		return false;
+    	
+    	return true;
+    }
+
+    private boolean compatibleRyanFoster(Cluster cluster)
+    {
+    	for(int i=0; i<p; ++i)
+    	for(int j=i+1; j<p; ++j) if( _ryanfoster[i][j] == 1 )
+    	{
+    		if( cluster.containsID(i) != cluster.containsID(j) )
+    			return false;
+    	}
+    	
+    	return true;
+    }
+
     private double dualsOfMisclassified(Cluster cluster)
     {
     	double ret = 0;
@@ -235,12 +264,16 @@ public class PricingHeuristicWithBranching extends Pricing
     {
        	if( sc instanceof BranchOnSide )
     		performBranchingOnSide((BranchOnSide)sc);
+
+       	if (sc instanceof BranchOnOutlier )
+    		performBranchingOnOutlier((BranchOnOutlier)sc);
+
+    	if (sc instanceof BranchRyanFoster )
+    		performBranchingRyanFoster((BranchRyanFoster)sc);
     }
     
     private void performBranchingOnSide(BranchOnSide sc)
     {
-//    	System.out.println("Pricing: Perform branching " + sc);
-        	
     	List<Double> bounds = null;
     	
      	if( sc.appliesToMinSide() && sc.isLowerBound())
@@ -255,6 +288,18 @@ public class PricingHeuristicWithBranching extends Pricing
      	addInOrder(bounds, sc.getThreshold());
     }
     
+    private void performBranchingOnOutlier(BranchOnOutlier sc)
+    {
+    	if (sc.mustBeOutlier())
+    		_outliers[sc.getPoint()] = true;
+    }
+    
+    private void performBranchingRyanFoster(BranchRyanFoster sc)
+    {
+    	_ryanfoster[sc.getFirstIndex()][sc.getSecondIndex()] = sc.areTogether() ? 1 : 2;
+    	_ryanfoster[sc.getSecondIndex()][sc.getFirstIndex()] = sc.areTogether() ? 1 : 2;
+    }
+
     private void addInOrder(List<Double> list, double value)
     {
     	int index = Collections.binarySearch(list, value);
@@ -270,12 +315,16 @@ public class PricingHeuristicWithBranching extends Pricing
     {
        	if( sc instanceof BranchOnSide )
     		reverseBranchingOnSide((BranchOnSide)sc);
+    	
+    	if (sc instanceof BranchOnOutlier )
+    		reverseBranchingOnOutlier((BranchOnOutlier)sc);
+    	
+    	if (sc instanceof BranchRyanFoster )
+    		reverseBranchingRyanFoster((BranchRyanFoster)sc);
     }
     
     private void reverseBranchingOnSide(BranchOnSide sc)
     {
-//        	System.out.println("Pricing: Perform branching " + sc);
-        	
     	List<Double> bounds = null;
     	
      	if( sc.appliesToMinSide() && sc.isLowerBound())
@@ -288,6 +337,18 @@ public class PricingHeuristicWithBranching extends Pricing
        		bounds = _branchBoundRU[sc.getPoint()][sc.getDimension()];
         	
      	bounds.remove(sc.getThreshold());
+    }
+
+    private void reverseBranchingOnOutlier(BranchOnOutlier sc)
+    {
+    	if (sc.mustBeOutlier())
+    		_outliers[sc.getPoint()] = false;
+    }
+
+    private void reverseBranchingRyanFoster(BranchRyanFoster sc)
+    {
+    	_ryanfoster[sc.getFirstIndex()][sc.getSecondIndex()] = 0;
+    	_ryanfoster[sc.getSecondIndex()][sc.getFirstIndex()] = 0;
     }
 
     public double getSolvingTime()

@@ -137,7 +137,12 @@ public class Cluster
 	{
 		return _points.contains(point);
 	}
-	
+
+	public boolean containsID(int pointID)
+	{
+		return _points.stream().anyMatch(p -> p.getId() == pointID);
+	}
+
 	public void setMin(int coordinate, double value)
 	{
 		_min[coordinate] = value;
