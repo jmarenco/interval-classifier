@@ -52,7 +52,7 @@ public class RandomInstance
 		}
 		
 		for(int i=0; i<points; ++i)
-			instance.add(randomPoint(random, instance.getPoints()+1, random.nextInt(classes), infRange, supRange));
+			instance.add(randomPoint(random, instance.getPoints(), random.nextInt(classes), infRange, supRange));
 	}
 	
 	private static Point randomPoint(Random random, int id, int classID, int dimension, double range)

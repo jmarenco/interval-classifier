@@ -7,6 +7,7 @@ import java.util.Random;
 import general.Cluster;
 import general.Instance;
 import general.NearestNeighbors;
+import general.Point;
 
 public class PricingHeuristic extends Pricing
 {
@@ -63,9 +64,13 @@ public class PricingHeuristic extends Pricing
     	for(int i=0; i<neighbors.length; ++i)
     	{
     		int j = neighbors[i];
+    		
+    		if( ret.getClassID() != _instance.getPoint(j).getClassID() )
+    			continue;
+    		
     		ret.add(_instance.getPoint(j));
 
-    		double newDual = ret.objective(_instance) - pointDuals - dualCosts[j];
+    		double newDual = ret.objective(_instance) - pointDuals - dualCosts[j] - dualsOfMisclassified(ret);
     		if( currentDual > newDual )
     		{
     			currentDual = newDual;
@@ -77,7 +82,21 @@ public class PricingHeuristic extends Pricing
     		}
     	}
     	
-    	return ret.objective(_instance) - pointDuals + dualCosts[p] < -0.01 ? ret : null;
+//    	System.out.println(" CH: " + ret + " - " + ret.objective(_instance) + " - " + pointDuals + " . " + dualsOfMisclassified(ret) + " + " + dualCosts[2*p+ret.getClassID()]);
+    	return ret.objective(_instance) - pointDuals - dualsOfMisclassified(ret) + dualCosts[2*p+ret.getClassID()] < -0.01 ? ret : null;
+    }
+    
+    private double dualsOfMisclassified(Cluster cluster)
+    {
+    	double ret = 0;
+    	for(int i=0; i<_instance.getPoints(); ++i)
+    	{
+    		Point point = _instance.getPoint(i);
+    		if( cluster.getClassID() != point.getClassID() && cluster.covers(point) )
+    			ret += dualCosts[p+i];
+    	}
+    	
+    	return ret;
     }
 
     // Update the objective function of the pricing problem with the new dual information. The dual values are stored in the pricing problem.

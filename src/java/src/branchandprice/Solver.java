@@ -3,6 +3,7 @@ package branchandprice;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import frontend.EntryPoint;
 
@@ -46,6 +47,7 @@ public class Solver
 	private static boolean _verbose = true;
 	private static boolean _pricingLog = false;
 	private static boolean _logFirstColumn = false;
+	private static boolean _logAllColumns = false;
 	private static boolean _summary = true;
 	private static Pricer _pricer = Pricer.Model;
 	private static Pricer _rootPricer = Pricer.None;
@@ -173,6 +175,7 @@ public class Solver
 			if( _master.isIntegerSolution() == true )
 			{
 //				System.out.println("Integer solution!");
+//				System.out.println(_master.getSolution());
 
 				if( _master.getObjValue() < _ub )
 				{
@@ -318,9 +321,12 @@ public class Solver
 		System.out.print("MLB: " + String.format("%11.4f", _pricing.getMasterBound()));
 		System.out.print(_master.getDualStabilizer() > 0 ? " | DS: " + _master.getDualStabilizer() : "");
 		
-		if( _addedColumns.size() > 0 && _logFirstColumn == true )
+		if( _addedColumns.size() > 0 && _logFirstColumn == true && _logAllColumns == false )
 			System.out.print(" | " + _addedColumns.get(0));
-		
+
+		if( _logAllColumns == true )
+			System.out.print(" | " + String.join("; ", _addedColumns.stream().map(c -> c.toString()).collect(Collectors.toList())));
+
 		System.out.println();
 		
 		_pricingTime = _pricing.getSolvingTime(); // These statistics are cumulative

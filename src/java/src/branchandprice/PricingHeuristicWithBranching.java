@@ -97,13 +97,13 @@ public class PricingHeuristicWithBranching extends Pricing
     	for(int i=0; i<neighbors.length; ++i) 
     	{
     		int j = neighbors[i];
-    		
     		Point point_j = _instance.getPoint(j);
-    		if (!_outliers[j] && compatibleWithBox(point_j, j, currentL, currentR))
+
+    		if (!_outliers[j] && compatibleWithBox(point_j, j, currentL, currentR) && point_j.getClassID() == ret.getClassID() )
     		{
 	    		ret.add(point_j);
 	    		
-	    		double newDual = ret.objective(_instance) - pointDuals - dualCosts[j];
+	    		double newDual = ret.objective(_instance) - pointDuals - dualCosts[j] - dualsOfMisclassified(ret);
 	    		if( currentDual > newDual )
 	    		{
 	    			// Expand the current box (if necessary)
@@ -164,7 +164,7 @@ public class PricingHeuristicWithBranching extends Pricing
 	    			}
 	    		}
 	    		
-	    		if (is_inside) // Then it's free to add it!
+	    		if (is_inside && point_i.getClassID() == ret.getClassID()) // Then it's free to add it!
 	    		{
 	    			ret.add(point_i);
 	    			pointDuals += dualCosts[i];
@@ -172,7 +172,7 @@ public class PricingHeuristicWithBranching extends Pricing
 	    	}
     	}
     	
-    	return ret.objective(_instance) - pointDuals + dualCosts[p] < -0.01 ? ret : null;
+    	return ret.objective(_instance) - pointDuals - dualsOfMisclassified(ret) + dualCosts[2*p+ret.getClassID()] < -0.01 ? ret : null;
     }
 
     /**
@@ -205,6 +205,19 @@ public class PricingHeuristicWithBranching extends Pricing
 
     	return true;
 	}
+    
+    private double dualsOfMisclassified(Cluster cluster)
+    {
+    	double ret = 0;
+    	for(int i=0; i<_instance.getPoints(); ++i)
+    	{
+    		Point point = _instance.getPoint(i);
+    		if( cluster.getClassID() != point.getClassID() && cluster.covers(point) )
+    			ret += dualCosts[p+i];
+    	}
+    	
+    	return ret;
+    }
 
 	// Update the objective function of the pricing problem with the new dual information. The dual values are stored in the pricing problem.
     public void updateObjective()

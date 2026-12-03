@@ -1,6 +1,5 @@
 package frontend;
 
-import branchandprice.PricingModel;
 import branchandprice.Solver;
 import general.Instance;
 import general.InstanceReader;
@@ -76,7 +75,8 @@ public class EntryPoint
 		System.out.println("-addo [i]    Add outliers to the instance");
 		System.out.println("-maxtime [i] Time limit in seconds");
 		System.out.println("-branch [s]  Branching strategy [rf|side]");
-		System.out.println("-price [s]   Pricing strategy [zw|zwb]");
+		System.out.println("-price [s]   Pricing strategy [model|heur]");
+		System.out.println("-hrp  		 Heuristic pricing at root");
 		System.out.println("-is          Initial singleton columns");
 		System.out.println("-ik          Initial columns from k-means heuristic");
 		System.out.println("-ds(r) [f]   Dual stabilization (only in root) with factor f");
@@ -111,12 +111,8 @@ public class EntryPoint
 		Solver.setVerbose(_argmap.containsArg("-verbose"));
 		Solver.setPricingLog(_argmap.containsArg("-pricinglog"));
 		Solver.setBrancher(_argmap.stringArg("-branch", "rf").equals("rf") ? Solver.Brancher.RyanFoster : Solver.Brancher.Side);
-		
-		if( Solver.getBrancher() == Solver.Brancher.Side )
-			PricingModel.setBorderConstraints(true);
-		
-		if( _argmap.stringArg("-price", "zw").equals("zwb") )
-			PricingModel.setBorderConstraints(true);
+		Solver.setPricer(_argmap.stringArg("-price", "model").equals("heur") ? Solver.Pricer.Heuristic : Solver.Pricer.Model);
+		Solver.setRootPricer(_argmap.containsArg("-hrp"));
 	}
 
 	private static Instance getInstance()

@@ -114,6 +114,6 @@ public class Solution
 	public void print()
 	{
 		for(Cluster cluster: _clusters)
-			System.out.println(cluster.toRectanglesString());
+			System.out.println(cluster.toRectanglesString() + " - " + cluster);
 	}
 }

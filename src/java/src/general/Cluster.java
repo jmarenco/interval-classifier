@@ -101,6 +101,16 @@ public class Cluster
 			_max = null;
 			_class = -1;
 		}
+		else
+		{
+			for(int t=0; t<point.getDimension(); ++t)
+			{
+				final int tp = t;
+				
+				_min[t] = _points.stream().mapToDouble(p -> p.get(tp)).min().orElse(0);
+				_max[t] = _points.stream().mapToDouble(p -> p.get(tp)).max().orElse(0);
+			}
+		}
 	}
 	
 	public Set<Point> asSet()

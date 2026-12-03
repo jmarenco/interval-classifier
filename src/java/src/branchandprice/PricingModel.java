@@ -47,7 +47,7 @@ public class PricingModel
 	private static double _reducedCostThreshold = -0.0001; // Threshold for considering the objective as negative
 	private static double _variableThreshold = 0.05; // Threshold for considering a variable as null
 	private static boolean _stopWhenNegative = false;
-	private static boolean _border = false;
+	private static boolean _border = true; // If set to false then the pricing may generate duplicated columns by grabbing nearby points from a different class and negative reduced cost
 
 	// Statistics
 	private double _objValue;
@@ -565,11 +565,6 @@ public class PricingModel
         {
             e.printStackTrace();
         }
-    }
-    
-    public static void setBorderConstraints(boolean value)
-    {
-    	_border = value;
     }
     
     public static void stopWhenNegative(boolean value)
