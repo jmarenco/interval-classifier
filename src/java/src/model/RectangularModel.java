@@ -183,7 +183,7 @@ public class RectangularModel
 		{
 			IloNumExpr lhs = cplex.linearIntExpr();
 			lhs = cplex.sum(lhs, z[i][j]);
-			lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
+			lhs = cplex.sum(lhs, y[i]);
 			
 			for(int t=0; t<d; ++t)
 			{
@@ -191,7 +191,7 @@ public class RectangularModel
 				lhs = cplex.sum(lhs, wr[i][j][t]);
 			}
 			
-			cplex.addGe(lhs, 0);
+			cplex.addGe(lhs, 1);
 		}
 
 	    for(int i=0; i<p; ++i)
