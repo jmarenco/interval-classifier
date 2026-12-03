@@ -62,6 +62,16 @@ public class Cluster
 		ret.add(point);
 		return ret;
 	}
+	
+	public static Cluster clonedFrom(Cluster cluster)
+	{
+		Cluster ret = new Cluster();
+
+		for(Point point: cluster.asArrayList())
+			ret.add(point);
+		
+		return ret;
+	}
 
 	public void add(Point point)
 	{

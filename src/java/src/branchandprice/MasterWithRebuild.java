@@ -32,9 +32,20 @@ public class MasterWithRebuild implements Master
     private double[] _previousDuals = null;
     private double[] _duals = null;
     private double _dualStabilizer = 0;
+    private boolean _integer = false;
 
     public MasterWithRebuild(Instance instance)
     {
+    	_instance = instance;
+    	_columns = new ArrayList<Column>();
+    	_branchings = new ArrayList<BranchingDecision>();
+    	
+    	this.buildModel();
+    }
+    
+    public MasterWithRebuild(Instance instance, boolean integer)
+    {
+    	_integer = true;
     	_instance = instance;
     	_columns = new ArrayList<Column>();
     	_branchings = new ArrayList<BranchingDecision>();
@@ -62,8 +73,8 @@ public class MasterWithRebuild implements Master
 
             for(int i=0; i<_instance.getPoints(); i++)
             {
-            	_y[i] = _cplex.numVar(0, 1, "y" + i);
-            	_w[i] = _cplex.numVar(0, _instance.getMaxClusters(), "w" + i);
+            	_y[i] = _integer ? _cplex.boolVar("y" + i) : _cplex.numVar(0, 1, "y" + i);
+            	_w[i] = _integer ? _cplex.boolVar("w" + i) : _cplex.numVar(0, _instance.getMaxClusters(), "w" + i);
             }
             
             // Define objective
@@ -161,7 +172,7 @@ public class MasterWithRebuild implements Master
             double timeRemaining = Math.max(1, (timeLimit-System.currentTimeMillis()) / 1000.0);
             
             _cplex.setParam(IloCplex.Param.TimeLimit, timeRemaining); // set time limit in seconds
-//            _cplex.exportModel("/home/javier/Escritorio/master.lp");
+            _cplex.exportModel("/home/javier/Escritorio/master.lp");
 
             boolean solved = _cplex.solve();
 
@@ -309,7 +320,7 @@ public class MasterWithRebuild implements Master
         iloColumn = iloColumn.and(_cplex.column(_numberOfClusters[column.getCluster().getClassID()], -1));
         
         // Create the variable and store it
-        IloNumVar var = _cplex.numVar(iloColumn, 0, Double.MAX_VALUE, "x" + index);
+        IloNumVar var = _integer ? _cplex.boolVar(iloColumn, "x" + index) : _cplex.numVar(iloColumn, 0, Double.MAX_VALUE, "x" + index);
         _cplex.add(var);
         
         _variables.put(var, column);

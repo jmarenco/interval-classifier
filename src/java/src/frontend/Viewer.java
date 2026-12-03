@@ -12,6 +12,7 @@ import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.annotations.XYShapeAnnotation;
+import org.jfree.chart.annotations.XYTextAnnotation;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
@@ -25,6 +26,7 @@ public class Viewer
 {
 	private JFrame _frame;
 	private Color[] _seriesColor = { Color.RED, Color.BLUE, Color.GREEN, Color.GRAY, Color.BLACK };
+	private boolean _showPointIDs = false;
 	
 	public Viewer(Instance instance, String title)
 	{
@@ -77,6 +79,15 @@ public class Viewer
 				Shape rectangle = new Rectangle2D.Double(cluster.getMin(0), cluster.getMin(1), cluster.getMax(0) - cluster.getMin(0), cluster.getMax(1) - cluster.getMin(1));
 				XYShapeAnnotation shapeAnnotation = new XYShapeAnnotation(rectangle, new BasicStroke(0.5f), _seriesColor[cluster.getClassID() % _seriesColor.length]);
 				plot.addAnnotation(shapeAnnotation);
+			}
+		}
+		
+		if( _showPointIDs == true )
+		{
+			for(int i=0; i<instance.getPoints(); ++i)
+			{
+			    XYTextAnnotation textAnnotaion = new XYTextAnnotation("" + i, instance.getPoint(i).get(0) + 0.02, instance.getPoint(i).get(1));
+			    plot.addAnnotation(textAnnotaion);
 			}
 		}
 		

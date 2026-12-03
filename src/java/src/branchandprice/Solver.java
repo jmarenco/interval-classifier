@@ -44,6 +44,7 @@ public class Solver
 	private static boolean _onlyStabilizeRoot = true;
     private static boolean _initialSingletons = false;
     private static boolean _initialkmeans = false;
+    private static boolean _masterHeuristic = true;
 	private static boolean _verbose = true;
 	private static boolean _pricingLog = false;
 	private static boolean _logFirstColumn = false;
@@ -117,7 +118,7 @@ public class Solver
 			
 			updateSubproblems(last, current);
 			
-			boolean incumbentUpdated = false;
+			String incumbentUpdated = " ";
 			boolean newColumns = true;
 			int addedColumns = 0;
 			int iterations = 0;
@@ -183,7 +184,7 @@ public class Solver
 					_ub = _master.getObjValue();
 					_solutions.add(new Solution(_incumbent));
 
-					incumbentUpdated = true;
+					incumbentUpdated = "*";
 //					System.out.println("Incumbent updated! Obj = " + _master.getObjValue());
 				}
 			}
@@ -203,6 +204,23 @@ public class Solver
 			}
 //			else
 //				System.out.println("Node fathomed!");
+
+			// Primal heuristic
+			if( _master.isIntegerSolution() == false && _masterHeuristic == true )
+			{
+				MasterHeuristic heuristic = new MasterHeuristic(_master);
+				double ub = heuristic.solve(remainingTime());
+				
+				if( ub < _ub )
+				{
+					_incumbent = new ArrayList<Cluster>(heuristic.getSolution().keySet());
+					_ub = ub;
+					_solutions.add(new Solution(_incumbent));
+
+					incumbentUpdated = "#";
+//					System.out.println("Incumbent updated! Obj = " + _master.getObjValue());
+				}
+			}
 			
 			if( remainingTime() > 0 )
 				_openNodes.remove(current); // Otherwise, we are exiting due to the time limit, and the current node remains open
@@ -333,14 +351,13 @@ public class Solver
 		_pricedColumns = _pricing.getGeneratedColumns();
 	}
 
-	private void showStatistics(Node current, int iterations, int addedColumns, boolean incumbentUpdated)
+	private void showStatistics(Node current, int iterations, int addedColumns, String incumbentUpdated)
 	{
 		double dualBound = getDualBound();
 		double gap = _ub > 0 ? 100 * (_ub - dualBound) / _ub : 100;
 		
-		System.out.print("LB: " + String.format("%8.4f", dualBound));
-		System.out.print(incumbentUpdated ? "*| " : " | ");
-		System.out.print("UB: " + String.format("%9.4f", _ub));
+		System.out.print("LB: " + String.format("%8.4f", dualBound) + " |");
+		System.out.print(incumbentUpdated + "UB: " + String.format("%9.4f", _ub));
 		System.out.print(" (" + String.format("%5.2f", gap) + "%) | ");
 		System.out.print("Nodes: " + _nodes.size() + " | ");
 		System.out.print("Open: " + _openNodes.size() + " | ");
@@ -444,6 +461,11 @@ public class Solver
 	public static void onlyStabilizeRoot(boolean value)
 	{
 		_onlyStabilizeRoot = value;
+	}
+	
+	public static void setMasterHeuristic(boolean value)
+	{
+		_masterHeuristic = value;
 	}
 	
 	public static void setPricer(Pricer pricer)

@@ -80,6 +80,7 @@ public class EntryPoint
 		System.out.println("-is          Initial singleton columns");
 		System.out.println("-ik          Initial columns from k-means heuristic");
 		System.out.println("-ds(r) [f]   Dual stabilization (only in root) with factor f");
+		System.out.println("-nomh 		 Disable master heuristic");
 		System.out.println("-rounds [i]  Heuristic rounds");
 		System.out.println("-hs [i]      Random seed for heuristic");
 		System.out.println("-hf [s]      Factor for heuristic [exp|linear]");
@@ -113,6 +114,7 @@ public class EntryPoint
 		Solver.setBrancher(_argmap.stringArg("-branch", "rf").equals("rf") ? Solver.Brancher.RyanFoster : Solver.Brancher.Side);
 		Solver.setPricer(_argmap.stringArg("-price", "model").equals("heur") ? Solver.Pricer.Heuristic : Solver.Pricer.Model);
 		Solver.setRootPricer(_argmap.containsArg("-hrp"));
+		Solver.setMasterHeuristic(_argmap.containsArg("-nomh") == false);
 	}
 
 	private static Instance getInstance()
