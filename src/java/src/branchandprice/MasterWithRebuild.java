@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
 import general.Instance;
+import general.Point;
 import general.Cluster;
 
 public class MasterWithRebuild implements Master
@@ -15,10 +16,12 @@ public class MasterWithRebuild implements Master
 	private IloCplex _cplex;
     private IloObjective _obj; // Objective function
     private IloRange[] _binding; // Constraints
+    private IloRange[] _outlying; // Constraints
     private IloRange[] _numberOfClusters;
     private IloRange _numberOfOutliers;
     private IloRange[] _allConstraints;
     private IloNumVar[] _y;
+    private IloNumVar[] _w;
     private ArrayList<Cluster> _initialColumns;
     private ArrayList<Column> _columns;
     private Map<IloNumVar, Column> _variables;
@@ -53,21 +56,37 @@ public class MasterWithRebuild implements Master
             _cplex = new IloCplex();
             _cplex.setOut(null);
 
-            // Define objective
-            _obj = _cplex.addMinimize();
-
-            // Create y variables
+            // Create y and w variables
             _y = new IloNumVar[_instance.getPoints()];
+            _w = new IloNumVar[_instance.getPoints()];
+
             for(int i=0; i<_instance.getPoints(); i++)
+            {
             	_y[i] = _cplex.numVar(0, 1, "y" + i);
+            	_w[i] = _cplex.numVar(0, _instance.getMaxClusters(), "w" + i);
+            }
+            
+            // Define objective
+            IloNumExpr obj = _cplex.numExpr();
+            for(int i=0; i<_instance.getPoints(); i++)
+            	obj = _cplex.sum(obj, _cplex.prod(-1, _w[i]));
+            
+            _obj = _cplex.addMinimize(obj);
 
             // Define binding constraints
             _binding = new IloRange[_instance.getPoints()];
+            _outlying = new IloRange[_instance.getPoints()];
+
             for(int i=0; i<_instance.getPoints(); i++)
             {
-            	IloNumExpr lhs = _cplex.linearIntExpr();
-            	lhs = _cplex.sum(lhs, _cplex.prod(-1, _y[i]));
-                _binding[i] = _cplex.addGe(lhs, 0, "bind" + i);
+            	IloNumExpr lhs1 = _cplex.linearIntExpr();
+            	IloNumExpr lhs2 = _cplex.linearIntExpr();
+
+            	lhs1 = _cplex.sum(lhs1, _cplex.prod(-1, _y[i]));
+            	lhs2 = _cplex.sum(lhs2, _cplex.prod(-1, _w[i]));
+
+            	_binding[i] = _cplex.addGe(lhs1, 0, "bind" + i);
+            	_outlying[i] = _cplex.addGe(lhs2, 0, "out" + i);
             }
             
             // Define constraints on the number of clusters for each class
@@ -82,17 +101,30 @@ public class MasterWithRebuild implements Master
             	lhs = _cplex.sum(lhs, _y[i]);
 
             _numberOfOutliers = _cplex.addGe(lhs, _instance.getPoints() - _instance.getOutliers(), "out");
+            
+            // Define constraints binding the w and y variables
+            for(int i=0; i<_instance.getPoints(); i++)
+            {
+                IloNumExpr lhs1 = _cplex.linearIntExpr();
+                lhs1 = _cplex.sum(lhs1, _w[i]);
+                lhs1 = _cplex.sum(lhs1, _cplex.prod(_instance.getMaxClusters(), _y[i]));
+                _cplex.addLe(lhs1, _instance.getMaxClusters());
+            }
 
             // Collects all constraints into a single array
-            _allConstraints = new IloRange[_instance.getPoints() + _instance.getClasses() + 1];
+            _allConstraints = new IloRange[2 * _instance.getPoints() + _instance.getClasses() + 1];
 
+            int k = 0;
             for(int i=0; i<_instance.getPoints(); i++)
-            	_allConstraints[i] = _binding[i];
+            	_allConstraints[k++] = _binding[i];
             
+            for(int i=0; i<_instance.getPoints(); i++)
+            	_allConstraints[k++] = _outlying[i];
+
             for(int j=0; j<_instance.getClasses(); ++j)
-            	_allConstraints[_instance.getPoints() + j] = _numberOfClusters[j];
+            	_allConstraints[k++] = _numberOfClusters[j];
             
-            _allConstraints[_instance.getPoints() + _instance.getClasses()] = _numberOfOutliers;
+            _allConstraints[k++] = _numberOfOutliers;
             
             // Adds all variables from existing columns. Must be eliminated is master is not rebuilt at each node
             int i = 0;
@@ -260,9 +292,17 @@ public class MasterWithRebuild implements Master
         IloColumn iloColumn = _cplex.column(_obj, column.getCost());
 
         // Register column with the constraints
-        for(int i=0; i<_instance.getPoints(); ++i) if( column.contains(_instance.getPoint(i)) )
-            iloColumn = iloColumn.and(_cplex.column(_binding[i], 1));
-        
+        for(int i=0; i<_instance.getPoints(); ++i)
+        {
+        	Point point = _instance.getPoint(i);
+
+        	if( column.contains(point) )
+        		iloColumn = iloColumn.and(_cplex.column(_binding[i], 1));
+        	
+        	if( point.getClassID() != column.getClassID() && column.covers(point) )
+        		iloColumn = iloColumn.and(_cplex.column(_outlying[i], 1));
+        }
+
         iloColumn = iloColumn.and(_cplex.column(_numberOfClusters[column.getCluster().getClassID()], -1));
         
         // Create the variable and store it

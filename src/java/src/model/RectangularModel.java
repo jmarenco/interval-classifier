@@ -27,6 +27,7 @@ public class RectangularModel
 	private static int _maxTime = 3600;
 	private static boolean _verbose = false;
 	private static boolean _summary = true;
+	private static boolean _showSolution = false;
 
 	private IloNumVar[][] z;
 	private IloNumVar[][] r;
@@ -183,7 +184,7 @@ public class RectangularModel
 		{
 			IloNumExpr lhs = cplex.linearIntExpr();
 			lhs = cplex.sum(lhs, z[i][j]);
-			lhs = cplex.sum(lhs, y[i]);
+			lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
 			
 			for(int t=0; t<d; ++t)
 			{
@@ -191,7 +192,7 @@ public class RectangularModel
 				lhs = cplex.sum(lhs, wr[i][j][t]);
 			}
 			
-			cplex.addGe(lhs, 1);
+			cplex.addGe(lhs, 0);
 		}
 
 	    for(int i=0; i<p; ++i)
@@ -212,7 +213,7 @@ public class RectangularModel
 	    {
 			IloNumExpr lhs = cplex.linearIntExpr();
 			
-		    for(int j=0; j<n; ++j) if( classOf[j] == _instance.getPoint(i).getClassID() )
+		    for(int j=0; j<n; ++j) // if( classOf[j] == _instance.getPoint(i).getClassID() )
 		    	lhs = cplex.sum(lhs, z[i][j]);
 		    
 	    	lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
@@ -287,6 +288,16 @@ public class RectangularModel
 				
 				_solution.add(cluster);
 		    }
+			
+			if( _showSolution == true )
+			{
+		    	for(int j=0; j<n; ++j)
+				for(int i=0; i<p; ++i) if( cplex.getValue(z[i][j]) > 0.05 )
+					System.out.println("z[" + i + "," + j + "] = " + cplex.getValue(z[i][j]));
+		    	
+		    	for(int i=0; i<p; ++i) if( cplex.getValue(y[i]) > 0.05 )
+		    		System.out.println("y[" + i + "] = " + cplex.getValue(y[i]));
+			}
 		}
     }
 	

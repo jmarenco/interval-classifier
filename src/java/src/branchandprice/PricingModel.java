@@ -409,7 +409,7 @@ public class PricingModel
 
     		for(int i=0; i<p; ++i) if( _class != _instance.getPoint(i).getClassID() )
     		{
-    			fobj = cplex.sum(fobj, cplex.prod(1, z[i]));
+    			fobj = cplex.sum(fobj, cplex.prod(1 - dualCosts[p+i], z[i]));
 //    			System.out.println("Obj coeff z[" + i + "] = " + 1);
     		}
     		
@@ -419,7 +419,7 @@ public class PricingModel
 //    			System.out.println("Obj coeff z[" + i + "] = " + -dualCosts[i]);
     		}
     		
-    		fobj = cplex.sum(fobj, dualCosts[p + _class]);
+    		fobj = cplex.sum(fobj, dualCosts[2*p + _class]);
             obj.setExpr(fobj);
            
 //            System.out.println("Class #" + _class + " - Pricing obj set: " + obj);

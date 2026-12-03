@@ -101,6 +101,11 @@ public class Instance
 		return IntStream.range(0, _classes).map(i -> getClusters(i)).sum();
 	}
 	
+	public int getMaxClusters()
+	{
+		return IntStream.range(0, _classes).map(i -> getClusters(i)).max().orElse(0);
+	}
+	
 	public int getDimension()
 	{
 		return _points.size() == 0 ? 0 : _points.get(0).getDimension();

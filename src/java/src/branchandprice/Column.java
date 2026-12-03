@@ -52,6 +52,16 @@ public class Column
 		return _cluster.contains(point);
 	}
 	
+	public boolean covers(Point point)
+	{
+		return _cluster.covers(point);
+	}
+	
+	public int getClassID()
+	{
+		return _cluster.getClassID();
+	}
+	
 	@Override
 	public String toString()
 	{
