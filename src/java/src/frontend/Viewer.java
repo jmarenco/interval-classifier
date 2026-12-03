@@ -26,7 +26,7 @@ public class Viewer
 {
 	private JFrame _frame;
 	private Color[] _seriesColor = { Color.RED, Color.BLUE, Color.GREEN, Color.GRAY, Color.BLACK };
-	private boolean _showPointIDs = false;
+	private boolean _showPointIDs = true;
 	
 	public Viewer(Instance instance, String title)
 	{

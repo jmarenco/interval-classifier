@@ -329,12 +329,20 @@ public class Solver
 	
 	private void showPricing(int iteration)
 	{
+		double pricingTime = _pricing.getSolvingTime() + (_rootPricing != null && _rootPricing != _pricing? _rootPricing.getSolvingTime() : 0);
+		
+		if (_pricing != _exactPricing)
+			pricingTime += _exactPricing.getSolvingTime();
+		
+		_pricingTime += pricingTime;; // These statistics are cumulative
+		_pricedColumns += _addedColumns.size();
+		
 		System.out.print("  It: " + String.format("%3d", iteration) + " | ");
-		System.out.print(String.format("%5d", _pricing.getGeneratedColumns()) + " cols | ");
-		System.out.print(String.format("%3d", _pricing.getGeneratedColumns() - _pricedColumns) + " new | ");
+		System.out.print(String.format("%5d", _pricedColumns) + " cols | ");
+		System.out.print(String.format("%3d", _addedColumns.size()) + " new | ");
 		System.out.print(String.format("%7.2f", _addedColumns.stream().mapToDouble(c -> c.size()).average().orElse(0)) + " avg size | ");
-		System.out.print(String.format("%7.2f", _pricing.getSolvingTime()) + " total sec | ");
-		System.out.print(String.format("%7.2f", _pricing.getSolvingTime() - _pricingTime) + " sec | ");
+		System.out.print(String.format("%7.2f", _pricingTime) + " total sec | ");
+		System.out.print(String.format("%7.2f", pricingTime) + " sec | ");
 		System.out.print("Obj: " + String.format("%11.4f", _master.getObjValue()) + " | ");
 		System.out.print("MLB: " + String.format("%11.4f", _pricing.getMasterBound()));
 		System.out.print(_master.getDualStabilizer() > 0 ? " | DS: " + _master.getDualStabilizer() : "");
@@ -346,9 +354,6 @@ public class Solver
 			System.out.print(" | " + String.join("; ", _addedColumns.stream().map(c -> c.toString()).collect(Collectors.toList())));
 
 		System.out.println();
-		
-		_pricingTime = _pricing.getSolvingTime(); // These statistics are cumulative
-		_pricedColumns = _pricing.getGeneratedColumns();
 	}
 
 	private void showStatistics(Node current, int iterations, int addedColumns, String incumbentUpdated)

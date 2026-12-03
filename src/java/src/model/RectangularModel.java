@@ -213,7 +213,7 @@ public class RectangularModel
 	    {
 			IloNumExpr lhs = cplex.linearIntExpr();
 			
-		    for(int j=0; j<n; ++j) // if( classOf[j] == _instance.getPoint(i).getClassID() )
+		    for(int j=0; j<n; ++j) if( classOf[j] == _instance.getPoint(i).getClassID() )
 		    	lhs = cplex.sum(lhs, z[i][j]);
 		    
 	    	lhs = cplex.sum(lhs, cplex.prod(-1, y[i]));
@@ -297,6 +297,9 @@ public class RectangularModel
 		    	
 		    	for(int i=0; i<p; ++i) if( cplex.getValue(y[i]) > 0.05 )
 		    		System.out.println("y[" + i + "] = " + cplex.getValue(y[i]));
+		    	
+		    	for(Cluster cluster: _solution.getClusters())
+		    		System.out.println(cluster);
 			}
 		}
     }
