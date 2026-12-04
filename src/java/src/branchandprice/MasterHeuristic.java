@@ -4,7 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import general.Cluster;
+import general.ClusterReductor;
 import general.Point;
+import general.Solution;
 
 public class MasterHeuristic
 {
