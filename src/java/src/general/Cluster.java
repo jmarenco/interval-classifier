@@ -153,34 +153,14 @@ public class Cluster
 		return _points.stream().anyMatch(p -> p.getId() == pointID);
 	}
 
-	public void setMin(int coordinate, double value)
-	{
-		_min[coordinate] = value;
-	}
-	
-	public void setMax(int coordinate, double value)
-	{
-		_max[coordinate] = value;
-	}
-
-	public double getMin(int coordinate)
+	public double min(int coordinate)
 	{
 		return _min[coordinate];
 	}
 	
-	public double getMax(int coordinate)
+	public double max(int coordinate)
 	{
 		return _max[coordinate];
-	}
-	
-	public double max(int dimension)
-	{
-		return _points.stream().mapToDouble(p -> p.get(dimension)).max().orElse(0);
-	}
-	
-	public double min(int dimension)
-	{
-		return _points.stream().mapToDouble(p -> p.get(dimension)).min().orElse(0);
 	}
 	
 	public Point centroid()

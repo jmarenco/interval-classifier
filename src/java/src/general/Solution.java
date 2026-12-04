@@ -91,16 +91,6 @@ public class Solution
 		return _clusters.stream().mapToDouble(c -> c.span()).sum();
 	}
 
-	public double totalDiagonal() 
-	{
-		return _clusters.stream().mapToDouble(c -> c.diagonal()).sum();
-	}
-	
-	public double averageDiagonal()
-	{
-		return _clusters.stream().mapToDouble(c -> c.diagonal()).average().orElse(0);
-	}
-
 	public int misclassified(Instance instance)
 	{
 		return _clusters.stream().mapToInt(c -> c.misclassified(instance).size()).sum();

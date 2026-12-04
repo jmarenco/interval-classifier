@@ -76,7 +76,7 @@ public class Viewer
 		{
 			for(Cluster cluster: solution.getClusters()) if( cluster.size() > 0 )
 			{
-				Shape rectangle = new Rectangle2D.Double(cluster.getMin(0), cluster.getMin(1), cluster.getMax(0) - cluster.getMin(0), cluster.getMax(1) - cluster.getMin(1));
+				Shape rectangle = new Rectangle2D.Double(cluster.min(0), cluster.min(1), cluster.max(0) - cluster.min(0), cluster.max(1) - cluster.min(1));
 				XYShapeAnnotation shapeAnnotation = new XYShapeAnnotation(rectangle, new BasicStroke(0.5f), _seriesColor[cluster.getClassID() % _seriesColor.length]);
 				plot.addAnnotation(shapeAnnotation);
 			}
