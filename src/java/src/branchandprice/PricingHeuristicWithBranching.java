@@ -71,6 +71,10 @@ public class PricingHeuristicWithBranching extends Pricing
     public List<Cluster> generateColumns(double timeLimit)
     {
         List<Cluster> ret = new ArrayList<>();
+    	
+        if( timeLimit <= 0.1 )
+    		return ret;
+
         double start = System.currentTimeMillis();
         
         for(int i=0; i<p; ++i) if( !_outliers[i] && _random.nextDouble() < _fraction )

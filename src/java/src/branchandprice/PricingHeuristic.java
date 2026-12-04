@@ -41,7 +41,11 @@ public class PricingHeuristic extends Pricing
     public List<Cluster> generateColumns(double timeLimit)
     {
         List<Cluster> ret = new ArrayList<>();
-        double start = System.currentTimeMillis();
+    	
+        if( timeLimit <= 0.1 )
+    		return ret;
+
+    	double start = System.currentTimeMillis();
         
         for(int i=0; i<p; ++i) if( _random.nextDouble() < _fraction )
         {

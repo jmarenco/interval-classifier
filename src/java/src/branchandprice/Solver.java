@@ -40,6 +40,7 @@ public class Solver
 	public static enum Brancher { Side, RyanFoster };
 	
 	private static long _timeLimit = 3600;
+	private static long _panicTime = 30;
 	private static double _dualStabilizer = 0;
 	private static boolean _onlyStabilizeRoot = true;
     private static boolean _initialSingletons = false;
@@ -171,6 +172,19 @@ public class Solver
 					if( _pricingLog == true )
 						showPricing(iterations);
 				}
+			}
+			
+			// Almost at time limit and root node could not be solved ...
+			if( _nodes.size() == 1 && elapsedTime() > _timeLimit - _panicTime )
+			{
+				MasterHeuristic heuristic = new MasterHeuristic(_master);
+
+				_ub = heuristic.solve(_panicTime);
+				_incumbent = new ArrayList<Cluster>(heuristic.getSolution().keySet());
+				_solutions.add(new Solution(_incumbent));
+
+				incumbentUpdated = "@";
+				break;
 			}
 			
 			if( _master.isIntegerSolution() == true )
@@ -314,7 +328,7 @@ public class Solver
 	
 	public double getDualBound()
 	{
-		return _openNodes.stream().mapToDouble(n -> _dualBound.containsKey(n) ? _dualBound.get(n) : 0.0).min().orElse(_ub);
+		return _openNodes.stream().mapToDouble(n -> _dualBound.containsKey(n) ? _dualBound.get(n) : 0.0).min().orElse(_pricing.getMasterBound());
 	}
 	
 	public double elapsedTime()
@@ -431,6 +445,11 @@ public class Solver
 	public static void setMaxTime(long timeLimit)
 	{
 		_timeLimit = timeLimit;
+	}
+	
+	public static void setPanicTime(long timeLimit)
+	{
+		_panicTime = timeLimit;
 	}
 
 	public static void setDualStabilizer(double alpha)

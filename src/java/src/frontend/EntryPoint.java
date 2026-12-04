@@ -76,6 +76,7 @@ public class EntryPoint
 		System.out.println("-gfile [s]   Read instance from file with ground truth");
 		System.out.println("-addo [i]    Add outliers to the instance");
 		System.out.println("-maxtime [i] Time limit in seconds");
+		System.out.println("-panic [i]   Panic time in seconds");
 		System.out.println("-branch [s]  Branching strategy [rf|side]");
 		System.out.println("-price [s]   Pricing strategy [model|heur]");
 		System.out.println("-hrp  		 Heuristic pricing at root");
@@ -108,6 +109,7 @@ public class EntryPoint
 		RectangularModel.setVerbose(_argmap.containsArg("-verbose"));
 		
 		Solver.setMaxTime(_argmap.intArg("-maxtime", 3600));
+		Solver.setPanicTime(_argmap.intArg("-panic", 30));
 		Solver.setInitialSingletons(_argmap.containsArg("-is"));
 		Solver.setInitialkMeans(_argmap.containsArg("-ik"));
 		Solver.setDualStabilizer(Math.max(_argmap.doubleArg("-ds", 0), _argmap.doubleArg("-dsr", 0)));
