@@ -30,6 +30,9 @@ public class PricingHeuristicWithBranching extends Pricing
 	private double _solvingTime = 0;
 	private int _generatedColumns = 0;
 	
+	// Parameters
+	private static double _fraction = 0.05;
+	
 	// Creates a new solver instance for a particular pricing problem
     @SuppressWarnings("unchecked")
 	public PricingHeuristicWithBranching(Master master)
@@ -70,7 +73,7 @@ public class PricingHeuristicWithBranching extends Pricing
         List<Cluster> ret = new ArrayList<>();
         double start = System.currentTimeMillis();
         
-        for(int i=0; i<p; ++i) if(!_outliers[i] && _random.nextDouble() < 0.2)
+        for(int i=0; i<p; ++i) if( !_outliers[i] && _random.nextDouble() < _fraction )
         {
         	Cluster cluster = constructFrom(i);
         	if( cluster != null && ret.contains(cluster) == false )
@@ -364,5 +367,10 @@ public class PricingHeuristicWithBranching extends Pricing
 	public double getMasterBound()
 	{
 		return 0;
+	}
+	
+	public static void setFraction(double value)
+	{
+		_fraction = value;
 	}
 }

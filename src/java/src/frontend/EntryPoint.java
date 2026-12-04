@@ -1,5 +1,7 @@
 package frontend;
 
+import branchandprice.PricingHeuristic;
+import branchandprice.PricingHeuristicWithBranching;
 import branchandprice.Solver;
 import general.Instance;
 import general.InstanceReader;
@@ -81,6 +83,7 @@ public class EntryPoint
 		System.out.println("-ik          Initial columns from k-means heuristic");
 		System.out.println("-ds(r) [f]   Dual stabilization (only in root) with factor f");
 		System.out.println("-nomh 		 Disable master heuristic");
+		System.out.println("-phf [f]     Fraction of points to consider in pricing heuristics");
 		System.out.println("-rounds [i]  Heuristic rounds");
 		System.out.println("-hs [i]      Random seed for heuristic");
 		System.out.println("-hf [s]      Factor for heuristic [exp|linear]");
@@ -115,6 +118,9 @@ public class EntryPoint
 		Solver.setPricer(_argmap.stringArg("-price", "model").equals("heur") ? Solver.Pricer.Heuristic : Solver.Pricer.Model);
 		Solver.setRootPricer(_argmap.containsArg("-hrp"));
 		Solver.setMasterHeuristic(_argmap.containsArg("-nomh") == false);
+		
+		PricingHeuristic.setFraction(_argmap.doubleArg("-phf", 0.05));
+		PricingHeuristicWithBranching.setFraction(_argmap.doubleArg("-phf", 0.05));
 	}
 
 	private static Instance getInstance()

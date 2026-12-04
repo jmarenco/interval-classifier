@@ -28,13 +28,15 @@ public class NearestNeighbors
 
 	private int[] constructNeighbors(int i)
 	{
+		int classID = _instance.getPoint(i).getClassID();
+		
 		ArrayList<Integer> elems = new ArrayList<Integer>();
-		for(int j=0; j<_instance.getPoints(); ++j) if( i != j )
+		for(int j=0; j<_instance.getPoints(); ++j) if( i != j && _instance.getPoint(j).getClassID() == classID )
 			elems.add(j);
 		
 		Collections.sort(elems, (j,k) -> (int)Math.signum(_instance.getPoint(i).distance(_instance.getPoint(j)) - _instance.getPoint(i).distance(_instance.getPoint(k))));
 		
-		int[] ret = new int[_instance.getPoints()-1];
+		int[] ret = new int[elems.size()];
 		for(int j=0; j<elems.size(); ++j)
 			ret[j] = elems.get(j);
 		

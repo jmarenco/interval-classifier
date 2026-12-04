@@ -23,6 +23,9 @@ public class PricingHeuristic extends Pricing
 	private double _solvingTime = 0;
 	private int _generatedColumns = 0;
 	
+	// Parameters
+	private static double _fraction = 0.05;
+	
 	// Creates a new solver instance for a particular pricing problem
     public PricingHeuristic(Master master)
     {
@@ -40,7 +43,7 @@ public class PricingHeuristic extends Pricing
         List<Cluster> ret = new ArrayList<>();
         double start = System.currentTimeMillis();
         
-        for(int i=0; i<p; ++i) if( _random.nextDouble() < 0.2 )
+        for(int i=0; i<p; ++i) if( _random.nextDouble() < _fraction )
         {
         	Cluster cluster = constructFrom(i);
         	if( cluster != null && ret.contains(cluster) == false )
@@ -60,13 +63,14 @@ public class PricingHeuristic extends Pricing
 
     	Cluster ret = Cluster.fromArray(_instance, origin);
     	int[] neighbors = _neighbors.get(origin);
-    	
-    	for(int i=0; i<neighbors.length; ++i)
+    	int considered = neighbors.length; // / _instance.getClusters(ret.getClassID());
+
+    	for(int i=0; i<considered; ++i)
     	{
     		int j = neighbors[i];
     		
-    		if( ret.getClassID() != _instance.getPoint(j).getClassID() )
-    			continue;
+//    		if( ret.getClassID() != _instance.getPoint(j).getClassID() )
+//    			continue;
     		
     		ret.add(_instance.getPoint(j));
 
@@ -135,5 +139,10 @@ public class PricingHeuristic extends Pricing
 	public double getMasterBound()
 	{
 		return 0;
+	}
+	
+	public static void setFraction(double value)
+	{
+		_fraction = value;
 	}
 }
