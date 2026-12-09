@@ -319,10 +319,15 @@ public class Cluster
 
 	public boolean covers(Point p)
 	{
+		return covers(p, 0.0001);
+	}
+	
+	public boolean covers(Point p, double margin)
+	{
 		boolean covered = true;
 		for (int t = 0; t < p.getDimension(); ++t)
 		{
-			if (this.min(t) > p.get(t) - 0.0001 || this.max(t) < p.get(t) + 0.0001) // Out of the box!
+			if (this.min(t) > p.get(t) - margin || this.max(t) < p.get(t) + margin) // Out of the box!
 			{
 				covered = false;
 				break;

@@ -86,7 +86,7 @@ public class Viewer
 		{
 			for(int i=0; i<instance.getPoints(); ++i)
 			{
-			    XYTextAnnotation textAnnotaion = new XYTextAnnotation("" + i, instance.getPoint(i).get(0) + 0.02, instance.getPoint(i).get(1));
+			    XYTextAnnotation textAnnotaion = new XYTextAnnotation("" + i, instance.getPoint(i).get(0) + 0.01, instance.getPoint(i).get(1));
 			    plot.addAnnotation(textAnnotaion);
 			}
 		}

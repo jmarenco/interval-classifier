@@ -1,6 +1,7 @@
 package general;
 
 import java.util.ArrayList;
+import java.util.Set;
 
 public class Solution
 {
@@ -14,6 +15,11 @@ public class Solution
 	public Solution(ArrayList<Cluster> clusters)
 	{
 		_clusters = clusters;
+	}
+
+	public Solution(Set<Cluster> clusters)
+	{
+		_clusters = new ArrayList<Cluster>(clusters);
 	}
 
 	public static Solution withAllPoints(Instance instance, int classID) 

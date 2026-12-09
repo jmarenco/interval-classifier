@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import general.Cluster;
+import general.ClusterReductor;
 import general.Point;
 
 public class MasterHeuristic
@@ -38,6 +39,7 @@ public class MasterHeuristic
 		}
 		
 		_model.close();
+		_solution = ClusterReductor.reduce(_rmp.getInstance(), _solution);
 		
 		return _objective;
 	}
