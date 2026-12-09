@@ -10,6 +10,7 @@ import frontend.EntryPoint;
 import java.util.HashMap;
 
 import general.Cluster;
+import general.ClusterReductor;
 import general.Instance;
 import general.Solution;
 import heuristic.Heuristics;
@@ -194,7 +195,7 @@ public class Solver
 
 				if( _master.getObjValue() < _ub )
 				{
-					_incumbent = new ArrayList<Cluster>(_master.getSolution().keySet());
+					_incumbent = new ArrayList<Cluster>(ClusterReductor.reduce(_instance, _master.getSolution()).keySet());
 					_ub = _master.getObjValue();
 					_solutions.add(new Solution(_incumbent));
 

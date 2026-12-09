@@ -4,12 +4,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 public class ClusterReductor
 {
 	private Instance _instance;
 	private Map<Cluster,Double> _solution;
 
+	private static Random _random = new Random(0);
 	private static int _attempts = 10;
 	
 	public ClusterReductor(Instance instance, Map<Cluster,Double> solution)
@@ -39,7 +41,7 @@ public class ClusterReductor
 		for(int j=0; j<_attempts; ++j)
 		{
 			for(int i=0; i<_instance.getClasses(); ++i)
-				Collections.shuffle(clusters.get(i));
+				Collections.shuffle(clusters.get(i), _random);
 			
 			Map<Cluster, Double> current = reduce(clusters);
 			int obj = new Solution(current.keySet()).misclassified(_instance);
