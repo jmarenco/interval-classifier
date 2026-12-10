@@ -412,7 +412,7 @@ public class MasterWithRebuild implements Master
     {
     	try
     	{
-    		if( _cplex.getStatus() != IloCplex.Status.Optimal)
+    		if( _cplex.getStatus() != IloCplex.Status.Optimal || _cplex.getSolnPoolNsolns() == 0 )
     			return false;
     		
         	for(IloNumVar var: _variables.keySet())
@@ -426,6 +426,15 @@ public class MasterWithRebuild implements Master
     	catch(Exception e)
     	{
     		e.printStackTrace();
+    		
+    		try
+    		{
+    			System.err.println("Cplex status: " + _cplex.getStatus());
+    		}
+    		catch(Exception ex)
+    		{
+    			System.err.println("Cold not retrieve Cplex status");
+    		}
     	}
     	
     	return false;

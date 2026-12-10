@@ -125,7 +125,7 @@ public class Solver
 			int addedColumns = 0;
 			int iterations = 0;
 			
-			while( newColumns == true )
+			while( newColumns == true && remainingTime() > 0.5 )
 			{
 //				_master.buildModel();
 				_master.solve(remainingTime());
@@ -175,9 +175,12 @@ public class Solver
 				}
 			}
 			
+//			System.out.println("Optimal fractional master. Elapsed: " + elapsedTime());
+			
 			// Almost at time limit and root node could not be solved ...
 			if( _nodes.size() == 1 && elapsedTime() > _timeLimit - _panicTime )
 			{
+//				System.out.println("Panic mode!");
 				MasterHeuristic heuristic = new MasterHeuristic(_master);
 				heuristic.solve(_panicTime);
 
@@ -186,23 +189,24 @@ public class Solver
 				_solutions.add(new Solution(_incumbent));
 
 				incumbentUpdated = "@";
-				break;
 			}
-			
-			if( _master.isIntegerSolution() == true )
+			else if( _master.isIntegerSolution() == true )
 			{
 //				System.out.println("Integer solution!");
 //				System.out.println(_master.getSolution());
 
-				if( _master.getObjValue() < _ub )
+				ArrayList<Cluster> potential = new ArrayList<Cluster>(ClusterReductor.reduce(_instance, _master.getSolution()).keySet());
+				int misclassified = new Solution(_incumbent).misclassified(_instance);
+					
+				if( misclassified < _ub )
 				{
-					_incumbent = new ArrayList<Cluster>(ClusterReductor.reduce(_instance, _master.getSolution()).keySet());
-					_ub = new Solution(_incumbent).misclassified(_instance);
+					_incumbent = potential;
+					_ub = misclassified;
 					_solutions.add(new Solution(_incumbent));
-
-					incumbentUpdated = "*";
-//					System.out.println("Incumbent updated! Obj = " + _master.getObjValue());
 				}
+
+				incumbentUpdated = "*";
+//				System.out.println("Incumbent updated! Obj = " + _master.getObjValue());
 			}
 			else if( _master.isFeasible() == true && _master.getObjValue() < _ub )
 			{
@@ -222,8 +226,9 @@ public class Solver
 //				System.out.println("Node fathomed!");
 
 			// Primal heuristic
-			if( _master.isIntegerSolution() == false && _masterHeuristic == true )
+			if( _master.isIntegerSolution() == false && _masterHeuristic == true && incumbentUpdated.equals("@") == false )
 			{
+				System.out.println("Running primal heuristic");
 				MasterHeuristic heuristic = new MasterHeuristic(_master);
 				double ub = heuristic.solve(remainingTime());
 				
@@ -340,7 +345,10 @@ public class Solver
 	
 	public long remainingTime()
 	{
-		return _timeLimit - (System.currentTimeMillis() - _start) / 1000;
+		if( _nodes.size() == 1 )
+			return _timeLimit - (System.currentTimeMillis() - _start) / 1000 - _panicTime;
+		else
+			return _timeLimit - (System.currentTimeMillis() - _start) / 1000;
 	}
 	
 	private void showPricing(int iteration)
