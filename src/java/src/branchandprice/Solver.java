@@ -179,9 +179,10 @@ public class Solver
 			if( _nodes.size() == 1 && elapsedTime() > _timeLimit - _panicTime )
 			{
 				MasterHeuristic heuristic = new MasterHeuristic(_master);
+				heuristic.solve(_panicTime);
 
-				_ub = heuristic.solve(_panicTime);
 				_incumbent = new ArrayList<Cluster>(heuristic.getSolution().keySet());
+				_ub = new Solution(_incumbent).misclassified(_instance);
 				_solutions.add(new Solution(_incumbent));
 
 				incumbentUpdated = "@";
@@ -196,7 +197,7 @@ public class Solver
 				if( _master.getObjValue() < _ub )
 				{
 					_incumbent = new ArrayList<Cluster>(ClusterReductor.reduce(_instance, _master.getSolution()).keySet());
-					_ub = _master.getObjValue();
+					_ub = new Solution(_incumbent).misclassified(_instance);
 					_solutions.add(new Solution(_incumbent));
 
 					incumbentUpdated = "*";
@@ -229,7 +230,7 @@ public class Solver
 				if( ub < _ub )
 				{
 					_incumbent = new ArrayList<Cluster>(heuristic.getSolution().keySet());
-					_ub = ub;
+					_ub = new Solution(_incumbent).misclassified(_instance);
 					_solutions.add(new Solution(_incumbent));
 
 					incumbentUpdated = "#";

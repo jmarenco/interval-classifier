@@ -155,12 +155,12 @@ public class Cluster
 
 	public double min(int coordinate)
 	{
-		return _min[coordinate];
+		return _min == null ? Double.POSITIVE_INFINITY : _min[coordinate];
 	}
 	
 	public double max(int coordinate)
 	{
-		return _max[coordinate];
+		return _max == null ? Double.NEGATIVE_INFINITY : _max[coordinate];
 	}
 	
 	public Point centroid()
